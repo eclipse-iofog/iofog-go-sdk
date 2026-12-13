@@ -1,3 +1,9 @@
+---
+title: Errors and retries
+description: Reference for Go SDK error types, sentinel errors, HTTP status handling and the retry policy of the Controller client.
+audience: developer
+---
+
 # Errors and retries
 
 ## Controller HTTP mapping

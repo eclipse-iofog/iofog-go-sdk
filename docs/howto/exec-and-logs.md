@@ -1,4 +1,10 @@
-# Exec and logs
+---
+title: Exec into microservices and tail logs
+description: Open a WebSocket exec session in a microservice and tail microservice or node logs through the Controller from Go.
+audience: developer
+---
+
+# Exec into microservices and tail logs
 
 You will open a WebSocket exec session and a log tail. Both dial the Controller directly. There is no REST attach call for microservice exec.
 

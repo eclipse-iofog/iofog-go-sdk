@@ -1,3 +1,9 @@
+---
+title: Write an edge microservice
+description: Read microservice config from EdgeletAPI v1 inside an Edgelet container and reload it when the control socket signals a change.
+audience: developer
+---
+
 # Write an edge microservice
 
 You will read the microservice config from Edgelet and refresh it when the control socket signals a change. This code runs inside the container Edgelet started. It does not run on your laptop against the Controller.

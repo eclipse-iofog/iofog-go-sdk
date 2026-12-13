@@ -1,4 +1,10 @@
-# Security model
+---
+title: Go SDK security model
+description: How the Go SDK authenticates to the Controller and to EdgeletAPI, with tokens, interactive login, TLS defaults and mounted credentials.
+audience: developer
+---
+
+# Go SDK security model
 
 Two trust domains exist in this SDK. Mixing them produces clients that cannot authenticate.
 

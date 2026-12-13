@@ -1,4 +1,10 @@
-# Fleet resources
+---
+title: Manage models, Knowledge and RuntimeClasses
+description: Create fleet models, Knowledge and RuntimeClasses, link them to nodes and bind them into microservices with the Go client.
+audience: developer
+---
+
+# Manage models, Knowledge and RuntimeClasses
 
 You will register a fleet model, link it to a fog node, and bind it into a microservice. Knowledge uses the same shape. RuntimeClasses link to fog nodes and are selected by the microservice `runtime` field.
 
@@ -87,16 +93,18 @@ The same fields exist on YAML as `spec.models`.
 
 Replace the model methods with the Knowledge pair:
 
-| Model | Knowledge | YAML multipart field |
-| --- | --- | --- |
-| `ListModels` | `ListKnowledge` | |
-| `GetModel` | `GetKnowledge` | |
-| `CreateModel` | `CreateKnowledge` | |
-| `UpdateModel` | `UpdateKnowledge` | |
-| `DeleteModel` | `DeleteKnowledge` (success HTTP 202) | |
-| `CreateModelFromYAML` | `CreateKnowledgeFromYAML` | `knowledge` |
-| `UpsertModelFromYAML` | `UpsertKnowledgeFromYAML` | `knowledge` |
-| `GetModelLink` / `LinkModel` / `UnlinkModel` | `GetKnowledgeLink` / `LinkKnowledge` / `UnlinkKnowledge` | |
+| Model | Knowledge |
+| --- | --- |
+| `ListModels` | `ListKnowledge` |
+| `GetModel` | `GetKnowledge` |
+| `CreateModel` | `CreateKnowledge` |
+| `UpdateModel` | `UpdateKnowledge` |
+| `DeleteModel` | `DeleteKnowledge` (success HTTP 202) |
+| `CreateModelFromYAML` | `CreateKnowledgeFromYAML` |
+| `UpsertModelFromYAML` | `UpsertKnowledgeFromYAML` |
+| `GetModelLink` / `LinkModel` / `UnlinkModel` | `GetKnowledgeLink` / `LinkKnowledge` / `UnlinkKnowledge` |
+
+The YAML methods send the file in the multipart field `knowledge`.
 
 `Files` is Hugging Face only. The Controller rejects non-empty `files` on an OCI registry. `Format` is a hint; unknown values are stored as `unknown`.
 

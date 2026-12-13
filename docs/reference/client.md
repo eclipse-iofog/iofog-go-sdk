@@ -1,6 +1,12 @@
+---
+title: Controller client
+description: The pkg/client reference, with constructors, options, methods and the Controller REST v3 route each method calls.
+audience: developer
+---
+
 # Controller client
 
-Package `github.com/eclipse-iofog/iofog-go-sdk/v3/pkg/client` is the HTTP and WebSocket client for ioFog Controller REST **v3**. Paths below are relative to `Options.BaseURL`, which must already end at `/api/v3`.
+Package `github.com/eclipse-iofog/iofog-go-sdk/v3/pkg/client` is the HTTP and WebSocket client for Eclipse ioFog Controller REST **v3**. Paths below are relative to `Options.BaseURL`, which must already end at `/api/v3`.
 
 Wire structs and JSON tags live in `pkg/client/types.go`. This page lists every exported method and the fields whose units or defaults are easy to misread. Authentication and TLS are in [Security model](../explanation/security.md).
 
@@ -97,11 +103,11 @@ Several agent methods return `*Error` (`Controller client must be logged into...
 | `GetAgentByName(name) (*AgentInfo, error)` | list + scan | `*NotFoundError` when missing. |
 | `UpdateAgent(*AgentUpdateRequest) (*AgentInfo, error)` | `PATCH /iofog/{uuid}` | Then GET. Platform changes are async. |
 | `DeleteAgent(uuid) error` | `DELETE /iofog/{uuid}` | Teardown continues in phase `Deleting`. |
-| `RebootAgent(uuid) error` | `POST /iofog/{uuid}/reboot` | |
-| `PruneAgent(uuid) error` | `POST /iofog/{uuid}/prune` | |
+| `RebootAgent(uuid) error` | `POST /iofog/{uuid}/reboot` | None |
+| `PruneAgent(uuid) error` | `POST /iofog/{uuid}/prune` | None |
 | `ReconcileAgent(uuid) (CreateAgentResponse, error)` | `POST /iofog/{uuid}/reconcile` | Resets `Failed`, clears backoff. |
 | `WaitForAgentPlatformReady(uuid, timeout) error` | polls GET every 2s | Ready returns nil. Failed, Deleting, or timeout return `*Error`. |
-| `SetNodeVersionCommand(uuid, versionCommand, *SetNodeVersionCommandRequest) error` | `POST /iofog/{uuid}/version/{upgrade\|rollback}` | |
+| `SetNodeVersionCommand(uuid, versionCommand, *SetNodeVersionCommandRequest) error` | `POST /iofog/{uuid}/version/{upgrade\|rollback}` | None |
 | `UpgradeNode` / `RollbackNode` | same | `semver == nil` omits the body. |
 | `UpgradeAgent` / `RollbackAgent` | lookup by name, then the node call | Second argument is `*string`. `nil` keeps the Controller default. |
 
@@ -170,26 +176,26 @@ Calls run `HEAD /capabilities/applicationTemplates` first. HTTP 404 becomes `*No
 
 | Method | HTTP | Notes |
 | --- | --- | --- |
-| `GetAllMicroservices` | `GET /microservices` | |
-| `GetMicroservicesByApplication(name)` | `GET /microservices?application={name}` | |
+| `GetAllMicroservices` | `GET /microservices` | None |
+| `GetMicroservicesByApplication(name)` | `GET /microservices?application={name}` | None |
 | `GetMicroserviceByName(app, name)` | list + scan | `*NotFoundError` if missing. |
-| `GetMicroserviceByID(uuid)` | `GET /microservices/{uuid}` | |
+| `GetMicroserviceByID(uuid)` | `GET /microservices/{uuid}` | None |
 | `CreateMicroserviceFromYAML(io.Reader)` | `POST /microservices/yaml` field `microservice` | Then GET by returned UUID. |
-| `UpdateMicroserviceFromYAML(uuid, io.Reader)` | `PATCH /microservices/yaml/{uuid}` field `microservice` | |
-| `DeleteMicroservice(uuid)` | `DELETE /microservices/{uuid}` | |
-| `StartMicroservice(uuid)` | `PATCH /microservices/{uuid}/start` | |
-| `StopMicroservice(uuid)` | `PATCH /microservices/{uuid}/stop` | |
-| `RebuildsMicroservice(uuid)` | `PATCH /microservices/{uuid}/rebuild` | |
-| `GetMicroservicePortMapping(uuid)` | `GET /microservices/{uuid}/port-mapping` | |
-| `CreateMicroservicePortMapping(uuid, *MicroservicePortMappingInfo)` | `POST /microservices/{uuid}/port-mapping` | |
+| `UpdateMicroserviceFromYAML(uuid, io.Reader)` | `PATCH /microservices/yaml/{uuid}` field `microservice` | None |
+| `DeleteMicroservice(uuid)` | `DELETE /microservices/{uuid}` | None |
+| `StartMicroservice(uuid)` | `PATCH /microservices/{uuid}/start` | None |
+| `StopMicroservice(uuid)` | `PATCH /microservices/{uuid}/stop` | None |
+| `RebuildsMicroservice(uuid)` | `PATCH /microservices/{uuid}/rebuild` | None |
+| `GetMicroservicePortMapping(uuid)` | `GET /microservices/{uuid}/port-mapping` | None |
+| `CreateMicroservicePortMapping(uuid, *MicroservicePortMappingInfo)` | `POST /microservices/{uuid}/port-mapping` | None |
 | `DeleteMicroservicePortMapping(uuid, *MicroservicePortMappingInfo)` | `DELETE /microservices/{uuid}/port-mapping/{internal}` | Uses `Internal`. |
 | `PatchMicroserviceModels(uuid, MicroserviceCatalog)` | `PATCH /microservices/{uuid}/models` | Catalog-only. See [Fleet resources](../howto/fleet-resources.md). |
 | `PatchMicroserviceKnowledge(uuid, KnowledgeCatalog)` | `PATCH /microservices/{uuid}/knowledge` | User microservices. Success HTTP 204. |
-| `GetAllSystemMicroservices` | `GET /microservices/system` | |
-| `GetSystemMicroservicesByApplication` | `GET /microservices/system?application=` | |
-| `GetSystemMicroserviceByName` / `GetSystemMicroserviceByID` | system list or `GET /microservices/system/{uuid}` | |
-| `UpdateSystemMicroserviceFromYAML` | `PATCH /microservices/system/yaml/{uuid}` | |
-| `RebuildsSystemMicroservice` | `PATCH /microservices/system/{uuid}/rebuild` | |
+| `GetAllSystemMicroservices` | `GET /microservices/system` | None |
+| `GetSystemMicroservicesByApplication` | `GET /microservices/system?application=` | None |
+| `GetSystemMicroserviceByName` / `GetSystemMicroserviceByID` | system list or `GET /microservices/system/{uuid}` | None |
+| `UpdateSystemMicroserviceFromYAML` | `PATCH /microservices/system/yaml/{uuid}` | None |
+| `RebuildsSystemMicroservice` | `PATCH /microservices/system/{uuid}/rebuild` | None |
 
 Deprecated, all return `ErrRoutesNotSupported`: `CreateMicroserviceRoute`, `DeleteMicroserviceRoute`, `UpdateMicroserviceRoutes`.
 
@@ -201,7 +207,7 @@ Deprecated, all return `ErrRoutesNotSupported`: `CreateMicroserviceRoute`, `Dele
 
 `MicroserviceStatusInfo` crash extras: `lastError` (survives recovery), `lastErrorAt` (Unix ms, 0 if empty), `restartCount` (crashes since the last operator rebuild; the first crash is 1), `podId` (pause/sandbox id on edgelet). Older Controllers omit them and the values stay zero.
 
-`MicroserviceStatusInfo.ImagePullStatus` is the current image pull on GET microservice and application responses. `"failed"` means the desired image is not on the device. `""` means no outstanding pull failure. Observed `status` stays as Controller sent it (`RUNNING` while the previous container is still up, `QUEUED` when nothing is running). `errorMessage` is the detail while the pull is failed. `lastError` and `lastErrorAt` can still hold an earlier pull after it succeeds. Older Controllers omit the key; decode leaves the string empty. Encoding a decoded status keeps `"imagePullStatus":""`. Create, update, and YAML deploy do not send this field.
+`MicroserviceStatusInfo.ImagePullStatus` is the current image pull on GET microservice and application responses. `"failed"` means the desired image is not on the device. `""` means no outstanding pull failure. The observed `status` stays as the Controller sent it. It is `RUNNING` while the previous container is still up. It is `QUEUED` when nothing is running. `errorMessage` is the detail while the pull is failed. `lastError` and `lastErrorAt` can still hold an earlier pull after it succeeds. Older Controllers omit the key; decode leaves the string empty. Encoding a decoded status keeps `"imagePullStatus":""`. Create, update, and YAML deploy do not send this field.
 
 ## Microservice templates
 
@@ -209,11 +215,11 @@ No fog link API.
 
 | Method | HTTP | Multipart field |
 | --- | --- | --- |
-| `ListMicroserviceTemplates` | `GET /microserviceTemplates` | |
-| `GetMicroserviceTemplate(name)` | `GET /microserviceTemplates/{name}` | |
-| `CreateMicroserviceTemplate(*MicroserviceTemplateCreateRequest)` | `POST /microserviceTemplates` | |
+| `ListMicroserviceTemplates` | `GET /microserviceTemplates` | None |
+| `GetMicroserviceTemplate(name)` | `GET /microserviceTemplates/{name}` | None |
+| `CreateMicroserviceTemplate(*MicroserviceTemplateCreateRequest)` | `POST /microserviceTemplates` | None |
 | `UpdateMicroserviceTemplate(name, *MicroserviceTemplateUpdateRequest)` | `PATCH /microserviceTemplates/{name}` | Name is immutable. |
-| `DeleteMicroserviceTemplate(name)` | `DELETE /microserviceTemplates/{name}` | |
+| `DeleteMicroserviceTemplate(name)` | `DELETE /microserviceTemplates/{name}` | None |
 | `CreateMicroserviceTemplateFromYAML(io.Reader)` | `POST /microserviceTemplates/yaml` | `template` |
 | `UpdateMicroserviceTemplateFromYAML(name, io.Reader)` | `PUT /microserviceTemplates/yaml/{name}` | `template` |
 
@@ -277,8 +283,8 @@ List methods accept either `{ "<plural>": [ ... ] }` or a bare JSON array.
 | Service | `POST /services` | `service` | `GET /services/{name}` | `PATCH /services/{name}` | `service` | `DELETE /services/{name}` |
 | ConfigMap | `POST /configmaps` | `configMap` | `GET /configmaps/{name}` | `PATCH /configmaps/{name}` | `configMap` | `DELETE /configmaps/{name}` |
 | Volume mount | `POST /volumeMounts` | `volumeMount` | `GET /volumeMounts/{name}` | `PATCH /volumeMounts/{name}` | `volumeMount` | `DELETE /volumeMounts/{name}` |
-| Certificate | `POST /certificates` | `certificate` | `GET /certificates/{name}` | | | `DELETE /certificates/{name}` |
-| CA | `POST /certificates/ca` | | `GET /certificates/ca/{name}` | | | `DELETE /certificates/ca/{name}` |
+| Certificate | `POST /certificates` | `certificate` | `GET /certificates/{name}` | None | None | `DELETE /certificates/{name}` |
+| CA | `POST /certificates/ca` | None | `GET /certificates/ca/{name}` | None | None | `DELETE /certificates/ca/{name}` |
 
 Also: `ListSecrets`, `ListServices`, `ListConfigMaps`, `ListVolumeMounts`, `ListCertificates`, `ListCAs`, `ListExpiringCertificates` (`GET /certificates/expiring`), `RenewCertificate` (`POST /certificates/{name}/renew`).
 
