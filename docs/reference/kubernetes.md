@@ -1,6 +1,12 @@
+---
+title: Kubernetes helpers
+description: The pkg/k8s and pkg/k8s/operator reference, with the clientset wrapper, wait helpers and requeue results the operator uses.
+audience: developer
+---
+
 # Kubernetes helpers
 
-These packages are small wrappers used by operators. They do not talk to the ioFog Controller.
+These packages are small wrappers used by operators. They do not talk to the Eclipse ioFog Controller.
 
 ## `pkg/k8s`
 

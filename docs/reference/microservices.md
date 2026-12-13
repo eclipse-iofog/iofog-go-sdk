@@ -1,3 +1,9 @@
+---
+title: EdgeletAPI client
+description: The pkg/microservices reference, with client options, defaults, config and control-socket methods and error types for EdgeletAPI v1.
+audience: developer
+---
+
 # EdgeletAPI client
 
 Package `github.com/eclipse-iofog/iofog-go-sdk/v3/pkg/microservices` talks to EdgeletAPI **v1** from inside a microservice container.

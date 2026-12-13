@@ -1,4 +1,10 @@
-# Operations
+---
+title: Build, test and release the Go SDK
+description: Module path, Go version, make targets, CI, gosec exceptions and integration scripts for people who work on the Go SDK.
+audience: contributor
+---
+
+# Build, test and release the Go SDK
 
 ## Module
 
@@ -6,7 +12,7 @@
 github.com/eclipse-iofog/iofog-go-sdk/v3
 ```
 
-Go **1.26.11** or newer. The Datasance GitHub repository publishes this same module path. Do not change imports to a Datasance module path.
+Go: the version named in `go.mod`, or newer. Forks of this repository publish the same module path. Do not change imports to a fork's GitHub path.
 
 `go.mod` retracts a set of accidental and test tags (`v3.3.2` through parts of `v3.4`, and `v3.8.0-beta.0` / `beta.1`). Do not depend on those versions.
 
@@ -19,14 +25,14 @@ Current API level: Controller REST v3.9 and EdgeletAPI v1. History is [`CHANGELO
 | `make test` | `make gen`, `gofmt`, then `go test` on each package under `pkg/` (parallelism 1). Writes `reports/`. |
 | `make gen` | Regenerates `pkg/apps/deepcopy_generated.go`. Uses BSD `sed` on Darwin and GNU `sed` otherwise. |
 | `make gen-check` | Fails if generated deepcopy or `types.go` drift. |
-| `make lint` | golangci-lint **v2.12.2** on `./pkg/...` (`.golangci.yaml`). |
+| `make lint` | golangci-lint on `./pkg/...` (`.golangci.yaml`). |
 | `make lint-fix` | Same, with `--fix`. |
-| `make security-code` | gosec **v2.22.2** on `./pkg/...`, generated files excluded. |
-| `make vulncheck` | govulncheck **v1.1.4** on `./pkg/...`, then `go mod verify`. |
+| `make security-code` | gosec on `./pkg/...`, generated files excluded. |
+| `make vulncheck` | govulncheck on `./pkg/...`, then `go mod verify`. |
 | `make quality` | `lint`, `security-code`, `vulncheck`. |
 | `make fmt` | `gofmt -s -w .` |
 
-Pinned tool versions can be overridden with `GOLANGCI_LINT_VERSION`, `GOSEC_VERSION`, `GOVULNCHECK_VERSION`, and `DEEPCOPY_GEN_VERSION` (default `v0.32.0`, aligned with `k8s.io/apimachinery` v0.32.1).
+The Makefile pins each tool version. Override them with `GOLANGCI_LINT_VERSION`, `GOSEC_VERSION`, `GOVULNCHECK_VERSION`, and `DEEPCOPY_GEN_VERSION` (default `v0.32.0`, aligned with `k8s.io/apimachinery` v0.32.1).
 
 CI (`.github/workflows/ci.yml`) runs on `develop`, `master`, `main`, `release/**`, and pull requests. The job is lint, `make security-code`, and `make vulncheck`. It does not run the integration scripts under `test/`.
 

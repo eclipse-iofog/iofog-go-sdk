@@ -1,6 +1,12 @@
-# Messaging
+---
+title: Messaging with NATS
+description: Why the Go SDK has no message bus or route API, and which Controller client methods manage NATS accounts, users and rules.
+audience: developer
+---
 
-ioFog moved the data plane to NATS. This SDK follows that split: the Controller client manages NATS accounts and rules, and the edge SDK does not carry messages.
+# Messaging with NATS
+
+Eclipse ioFog moved the data plane to NATS. This SDK follows that split: the Controller client manages NATS accounts and rules, and the edge SDK does not carry messages.
 
 ## What was removed
 

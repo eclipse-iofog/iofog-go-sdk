@@ -1,3 +1,9 @@
+---
+title: Architecture codes and registry ids
+description: Reference for the integer architecture codes in pkg/arch and the registry id values the Controller client and apps accept.
+audience: developer
+---
+
 # Architecture codes and registry ids
 
 ## `pkg/arch`

@@ -1,4 +1,10 @@
-# Packages
+---
+title: Go SDK packages
+description: Choose between the Controller client, the YAML deploy executors and the EdgeletAPI client, and see what the module leaves out.
+audience: developer
+---
+
+# Go SDK packages
 
 The module is a set of libraries that talk to two different control planes, plus helpers used by operators.
 
@@ -31,7 +37,7 @@ Use this when your program runs outside the edge container and needs the Control
 
 Use this when you already have an application or microservice spec and want the same create-or-update behavior as `iofogctl`. The executors log in, marshal a header (`apiVersion`, `kind`, `metadata`, `spec`), and upload multipart YAML through `pkg/client`.
 
-Default `apiVersion` is `iofog.org/v3` (`apps.DefaultAPIVersion`). Pass `apps.WithAPIVersion("datasance.com/v3")` only when the Controller expects the Datasance header. Do not hardcode that string in new Eclipse callers.
+Default `apiVersion` is `iofog.org/v3` (`apps.DefaultAPIVersion`). Pass `apps.WithAPIVersion(...)` only when your Controller expects a different `apiVersion` group, as some distributions do. Leave the default in new callers.
 
 There is no `DeployModel`, `DeployKnowledge`, or `DeployRuntimeClass`. Those YAML documents are uploaded with client methods (`CreateModelFromYAML`, `CreateKnowledgeFromYAML`, `CreateRuntimeClassFromYAML`, and the matching upsert methods).
 

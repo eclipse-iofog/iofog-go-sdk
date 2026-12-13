@@ -1,3 +1,9 @@
+---
+title: Use the Controller client
+description: Configure TLS, timeouts and retries, authenticate with a token or login, and call the Controller REST API from Go.
+audience: developer
+---
+
 # Use the Controller client
 
 You will authenticate and list fog nodes. The client is `github.com/eclipse-iofog/iofog-go-sdk/v3/pkg/client`.
