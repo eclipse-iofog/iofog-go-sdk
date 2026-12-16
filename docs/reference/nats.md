@@ -1,3 +1,9 @@
+---
+title: NATS control plane
+description: Reference for the Controller client methods that manage NATS accounts, users, MQTT bearers, bootstrap and account and user rules.
+audience: developer
+---
+
 # NATS control plane
 
 These methods live on `client.Client` under `/api/v3/nats`. They manage accounts, users, and rules. They do not publish or subscribe. Application data uses a NATS client with the creds this API returns.
@@ -61,18 +67,18 @@ Account rules and user rules share `NatsRuleInfo` on list and write responses. C
 
 | Method | HTTP | YAML field |
 | --- | --- | --- |
-| `ListNatsAccountRules` | `GET /nats/account-rules` | |
-| `CreateNatsAccountRule(payload)` | `POST /nats/account-rules` | |
+| `ListNatsAccountRules` | `GET /nats/account-rules` | None |
+| `CreateNatsAccountRule(payload)` | `POST /nats/account-rules` | None |
 | `CreateNatsAccountRuleFromYAML(io.Reader)` | `POST /nats/account-rules/yaml` | `natsAccountRule` |
-| `UpdateNatsAccountRule(name, payload)` | `PATCH /nats/account-rules/{name}` | |
+| `UpdateNatsAccountRule(name, payload)` | `PATCH /nats/account-rules/{name}` | None |
 | `UpdateNatsAccountRuleFromYAML(name, file)` | `PATCH /nats/account-rules/yaml/{name}` | `natsAccountRule` |
-| `DeleteNatsAccountRule(name)` | `DELETE /nats/account-rules/{name}` | |
-| `ListNatsUserRules` | `GET /nats/user-rules` | |
-| `CreateNatsUserRule` | `POST /nats/user-rules` | |
+| `DeleteNatsAccountRule(name)` | `DELETE /nats/account-rules/{name}` | None |
+| `ListNatsUserRules` | `GET /nats/user-rules` | None |
+| `CreateNatsUserRule` | `POST /nats/user-rules` | None |
 | `CreateNatsUserRuleFromYAML` | `POST /nats/user-rules/yaml` | `natsUserRule` |
-| `UpdateNatsUserRule` | `PATCH /nats/user-rules/{name}` | |
+| `UpdateNatsUserRule` | `PATCH /nats/user-rules/{name}` | None |
 | `UpdateNatsUserRuleFromYAML` | `PATCH /nats/user-rules/yaml/{name}` | `natsUserRule` |
-| `DeleteNatsUserRule` | `DELETE /nats/user-rules/{name}` | |
+| `DeleteNatsUserRule` | `DELETE /nats/user-rules/{name}` | None |
 
 `NatsRuleInfo` covers connection caps, import and export documents, JetStream storage, response permissions, pub/sub allow and deny, bearer and proxy flags, and time windows. Fields the Controller omits stay nil. Pass through unknown nested objects with the map payload instead of the struct when you need a field the struct types as `any` and you must resubmit it unchanged.
 

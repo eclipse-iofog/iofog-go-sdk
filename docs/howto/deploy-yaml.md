@@ -1,4 +1,10 @@
-# Deploy YAML
+---
+title: Deploy applications from YAML
+description: Create or update applications, microservices and templates on the Controller with the pkg/apps executors, then start them.
+audience: developer
+---
+
+# Deploy applications from YAML
 
 You will create or update an application on the Controller and start it. The executor is `github.com/eclipse-iofog/iofog-go-sdk/v3/pkg/apps`.
 
@@ -49,10 +55,10 @@ What the executor does:
 3. Marshal `apiVersion`, `kind: Application`, `metadata.name`, and `spec`, then `POST /application/yaml` or `PUT /application/yaml/{name}`.
 4. `StartApplication` (`PATCH` with `isActivated: true`).
 
-The default header is `apiVersion: iofog.org/v3`. For a Datasance Controller header:
+The default header is `apiVersion: iofog.org/v3`. If your Controller expects another `apiVersion` group, as some distributions do, pass it as an option:
 
 ```go
-err = apps.DeployApplication(ctrl, app, "sensor-app", apps.WithAPIVersion("datasance.com/v3"))
+err = apps.DeployApplication(ctrl, app, "sensor-app", apps.WithAPIVersion("example.com/v3"))
 ```
 
 ### 3. Deploy one microservice

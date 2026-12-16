@@ -1,3 +1,9 @@
+---
+title: Apps (YAML deploy)
+description: The pkg/apps reference, with deploy executors, kinds, options and the YAML types they marshal for the Controller.
+audience: developer
+---
+
 # Apps (YAML deploy)
 
 Package `github.com/eclipse-iofog/iofog-go-sdk/v3/pkg/apps` turns Go values into Controller YAML and creates or updates the resource. It depends on `pkg/client`. Deploy behavior is in [Deploy YAML](../howto/deploy-yaml.md).

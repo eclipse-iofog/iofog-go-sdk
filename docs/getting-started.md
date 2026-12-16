@@ -1,11 +1,17 @@
+---
+title: Call the Controller from Go
+description: Add the Go SDK module, open an authenticated Controller client and print the Controller version in a first Go program.
+audience: developer
+---
+
 # Call the Controller from Go
 
 You will add the module, open an authenticated client against Controller REST v3, and read Controller status. By the end you have a program that prints the Controller version string.
 
 ## What you need
 
-- Go **1.26.11** or newer (`go.mod` sets this minimum).
-- A running ioFog Controller that speaks REST **v3**.
+- The Go version named in `go.mod`, or newer.
+- A running Eclipse ioFog Controller that speaks REST **v3**.
 - A user access token, or an email, password, and TOTP that the Controller accepts.
 
 The base URL always includes the API prefix:
@@ -22,7 +28,7 @@ Default Controller port is `51121` (`client.ControllerPort`).
 go get github.com/eclipse-iofog/iofog-go-sdk/v3
 ```
 
-Import the neutral upstream path. Do not import `github.com/datasance/iofog-go-sdk/v3`. Datasance and eclipse-iofog publish the same module path.
+Import the upstream path. Forks of this repository publish the same module path, so imports never change to a fork's GitHub path.
 
 ## Step 2: Create a client with a token
 
@@ -60,7 +66,7 @@ func main() {
 
 ## Step 3: Confirm the call
 
-Run the program against your Controller. A healthy Controller prints a status string and a version such as `3.9.0`.
+Run the program against your Controller. A healthy Controller prints a status string and its version, for example `{{PLATFORM_TRAIN}}`.
 
 If the process hangs or prints a password prompt, you called `NewAndLogin` or `Login` with an empty `Totp`. Those paths read an OTP from the terminal. Use `NewWithToken` for non-interactive programs. Details are in [Use the Controller client](howto/controller-client.md).
 
