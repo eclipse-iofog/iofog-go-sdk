@@ -17,6 +17,7 @@ docs/                the contract for current behaviour: install, how-to and pac
 - Go version: the one in `go.mod`.
 - `make test` for unit tests; `make quality` for the full gate (lint, gosec, govulncheck, tests).
 - After changing types in `pkg/apps`, run `make gen` and commit the result; `make gen-check` must pass.
+- After changing `go.mod` or `go.sum`, run `make sbom` and commit the four SBOM files; CI runs `make sbom-check`.
 
 ## Rules
 

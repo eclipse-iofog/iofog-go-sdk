@@ -39,3 +39,6 @@ jobs:
         run: make security-code
 
       - run: make vulncheck
+
+      - name: SBOM drift check
+        run: make sbom-check
