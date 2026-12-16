@@ -9,12 +9,12 @@ endif
 export PATH := $(GOBIN):$(PATH)
 
 # golangci-lint — pinned version; override with GOLANGCI_LINT_VERSION=vX.Y.Z
-GOLANGCI_LINT_VERSION ?= v2.12.2
+GOLANGCI_LINT_VERSION ?= v2.16.0
 GOLANGCI_LINT         := $(GOBIN)/golangci-lint
 
 # Security tooling — gosec runs outside golangci-lint (edgelet pattern)
-GOVULNCHECK_VERSION ?= v1.1.4
-GOSEC_VERSION       ?= v2.22.2
+GOVULNCHECK_VERSION ?= v1.11.0
+GOSEC_VERSION       ?= v2.30.0
 GOSEC_SCOPE         := ./pkg/...
 
 # Build variables
@@ -38,10 +38,9 @@ clean: ## Clean the working area and the project
 
 # Import path for pkg/apps (must match go.mod module)
 APPS_IMPORT_PATH = github.com/eclipse-iofog/iofog-go-sdk/v3/pkg/apps
-MODULE_PATH      = github.com/eclipse-iofog/iofog-go-sdk/v3
 
-# Pin deepcopy-gen to k8s.io/apimachinery minor (go.mod uses v0.32.1)
-DEEPCOPY_GEN_VERSION ?= v0.32.0
+# Pin deepcopy-gen; v0.32 cannot parse the Go 1.27 standard library
+DEEPCOPY_GEN_VERSION ?= v0.37.4
 
 .PHONY: install-tools
 install-tools: ## Install deepcopy-gen (pinned to DEEPCOPY_GEN_VERSION)
@@ -69,7 +68,6 @@ gen-linux: install-tools ## Generate deepcopy for pkg/apps (GNU sed; use in CI)
 
 gen-deepcopy-run:
 	cd pkg/apps && deepcopy-gen \
-		--bounding-dirs=$(MODULE_PATH) \
 		--output-file=deepcopy_generated.go \
 		--go-header-file=../../boilerplate.go.txt \
 		$(APPS_IMPORT_PATH)

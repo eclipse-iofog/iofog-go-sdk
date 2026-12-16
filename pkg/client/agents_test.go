@@ -92,9 +92,8 @@ func TestSetNodeVersionCommandWithSemver(t *testing.T) {
 	})
 
 	semver := "v1.0.0-beta.2"
-	if err := clt.SetNodeVersionCommand(testAgentUUID, "rollback", &SetNodeVersionCommandRequest{
-		Semver: &semver,
-	}); err != nil {
+	req := &SetNodeVersionCommandRequest{Semver: &semver}
+	if err := clt.SetNodeVersionCommand(testAgentUUID, "rollback", req); err != nil {
 		t.Fatalf("SetNodeVersionCommand: %v", err)
 	}
 }

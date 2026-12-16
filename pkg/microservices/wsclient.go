@@ -29,9 +29,9 @@ func (client *edgeletAPIWsClient) connectToControlWs(signalChannel chan<- byte) 
 		}
 		logger.Println("Control ws connection has been established.")
 		attempt = 0
-		if err := client.listenControl(conn, signalChannel); err != nil {
-			logger.Println("Control ws reconnect after corruption:", err.Error())
-		}
+		// listenControl returns only on a read or write error, never nil.
+		err = client.listenControl(conn, signalChannel)
+		logger.Println("Control ws reconnect after corruption:", err.Error())
 		_ = conn.Close()
 	}
 }
