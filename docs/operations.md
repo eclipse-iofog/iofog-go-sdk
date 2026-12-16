@@ -32,7 +32,7 @@ Current API level: Controller REST v3.9 and EdgeletAPI v1. History is [`CHANGELO
 | `make quality` | `lint`, `security-code`, `vulncheck`. |
 | `make fmt` | `gofmt -s -w .` |
 
-The Makefile pins each tool version. Override them with `GOLANGCI_LINT_VERSION`, `GOSEC_VERSION`, `GOVULNCHECK_VERSION`, and `DEEPCOPY_GEN_VERSION` (default `v0.32.0`, aligned with `k8s.io/apimachinery` v0.32.1).
+The Makefile pins each tool version. Override them with `GOLANGCI_LINT_VERSION`, `GOSEC_VERSION`, `GOVULNCHECK_VERSION`, and `DEEPCOPY_GEN_VERSION` (default `v0.37.4`; older releases cannot parse the standard library of the Go version in `go.mod`).
 
 CI (`.github/workflows/ci.yml`) runs on `develop`, `master`, `main`, `release/**`, and pull requests. The job is lint, `make security-code`, and `make vulncheck`. It does not run the integration scripts under `test/`.
 

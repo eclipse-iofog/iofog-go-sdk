@@ -1,5 +1,12 @@
 # Changelog
 
+## [v3.9.6]
+
+### Changed
+
+- **Go 1.27.5** minimum (see `go.mod`). Modules that import the SDK need Go 1.27.5 or newer. CI and the govulncheck workflow use the same toolchain. Clears [GO-2026-7037](https://pkg.go.dev/vuln/GO-2026-7037), [GO-2026-7039](https://pkg.go.dev/vuln/GO-2026-7039) and [GO-2026-7049](https://pkg.go.dev/vuln/GO-2026-7049), and the standard-library part of [GO-2026-7051](https://pkg.go.dev/vuln/GO-2026-7051) and [GO-2026-7052](https://pkg.go.dev/vuln/GO-2026-7052).
+- Build tools raised so they load Go 1.27 code: golangci-lint v2.16.0, gosec v2.30.0, govulncheck v1.11.0 and deepcopy-gen v0.37.4. `make gen` no longer passes `--bounding-dirs`, which deepcopy-gen v0.37 removed; the generated code is unchanged.
+
 ## [v3.9.5]
 
 ### Changed
