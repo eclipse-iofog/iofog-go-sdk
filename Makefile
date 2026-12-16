@@ -17,6 +17,10 @@ GOVULNCHECK_VERSION ?= v1.11.0
 GOSEC_VERSION       ?= v2.30.0
 GOSEC_SCOPE         := ./pkg/...
 
+# SBOM generator — pinned version; see sbom.json
+LICENSEGEN_VERSION ?= v1.0.0
+LICENSEGEN         := go run github.com/Datasance/license-gen/cmd/license-gen@$(LICENSEGEN_VERSION)
+
 # Build variables
 VERSION ?= $(shell git tag | tail -1 | sed "s|v||g")-dev
 COMMIT ?= $(shell git rev-parse HEAD 2>/dev/null)
@@ -122,8 +126,15 @@ vulncheck: ## Run dependency vulnerability scan (govulncheck + go mod verify)
 	@echo "🔍 Verifying module integrity..."
 	@go mod verify
 
+.PHONY: sbom sbom-check
+sbom: ## Regenerate SBOM.md, LICENSE-3RD-PARTY.md, sbom.cdx.json and sbom.spdx.json
+	$(LICENSEGEN) -config sbom.json
+
+sbom-check: ## Fail if the committed SBOM files are stale
+	$(LICENSEGEN) -config sbom.json -check
+
 .PHONY: quality
-quality: lint security-code vulncheck ## Full Plan 4 quality gate
+quality: lint security-code vulncheck sbom-check ## Full Plan 4 quality gate
 
 .PHONY: test
 test: gen fmt ## Run unit tests
