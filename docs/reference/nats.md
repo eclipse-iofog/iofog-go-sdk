@@ -38,10 +38,14 @@ These methods live on `client.Client` under `/api/v3/nats`. They manage accounts
 | 400 | `*HTTPError` | A name is not `nats-<N>`, or the list is empty or has duplicates. | No |
 | 403 | `*HTTPError` | The control plane is not Kubernetes, or the role lacks the `update` verb on `natsHub`. | No |
 | 404 | `*NotFoundError` | The Controller does not have this endpoint. | No |
-| 409 | `*HTTPError` | A server is still within the hub's replica count or still online. Nothing was removed. | Later |
+| 409 | `*HTTPError` | A server is still within the hub's replica count or still online, an agent runs a NATS server under the same name, or the hub StatefulSet does not exist. Nothing was removed. | Later, if the server is only still shutting down |
 | 503 | `*HTTPError` | The hub is unreachable, has no JetStream leader, or is changing another member. Some peers may already be gone. | Later, with the same list |
 
-Read the status from `HTTPError.Code` with `errors.As`. A call that ends in a client timeout is also safe to repeat with the same list. See [Errors and retries](errors.md).
+Read the status from `HTTPError.Code` with `errors.As`. See [Errors and retries](errors.md).
+
+Without a majority of the JetStream peers online, the hub has no leader and a retry after 503 does not help. To avoid that, scale down one server at a time and remove its peer before the next.
+
+The Controller can take longer than the default client timeout of 10 seconds. Set `Options.Timeout` higher, or repeat the call with the same list after a timeout. Repeating is safe.
 
 ## Accounts and users
 
