@@ -75,9 +75,15 @@ func (clt *Client) UpsertNatsHub(req *NatsHubRequest) (NatsHubResponse, error) {
 // Every status below is returned as an *HTTPError; read it from Code:
 //   - 400: a name does not match nats-<N>, or the list is empty or has duplicates.
 //   - 403: the control plane is not Kubernetes, or the caller's role lacks the update verb on natsHub.
-//   - 409: a server is still within the hub's replica count or still online. Nothing was removed; retry later.
+//   - 409: a server is still within the hub's replica count or still online, an agent runs a NATS server under
+//     the same name, or the hub StatefulSet does not exist. Nothing was removed.
 //   - 503: the hub is unreachable, has no JetStream leader, or is changing another member. Some peers may
-//     already be gone; retry later with the same list.
+//     already be gone; retry later with the same list. Without a majority of the JetStream
+//     peers online there is no leader, and a retry does not help. To avoid that, scale down one server at a
+//     time and remove its peer before the next.
+//
+// The Controller can take longer than the default client timeout of 10 seconds. Set Options.Timeout higher, or
+// repeat the call after a timeout; repeating is safe.
 //
 // A Controller without this endpoint returns 404, which is a *NotFoundError.
 func (clt *Client) RemoveNatsHubPeers(req *NatsHubPeersRemoveRequest) (NatsHubPeersRemoveResponse, error) {
