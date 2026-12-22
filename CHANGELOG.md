@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Added
+
+- **NATS hub peer removal:** `client.RemoveNatsHubPeers` calls `POST /nats/hub/peers/remove` to remove hub servers that are gone for good, such as those left over from a scale-down, from the JetStream cluster. The response lists the servers that were removed and those that were not members. 400, 403, 409 and 503 are returned as `*HTTPError` with the status in `Code`. It needs a Controller that has this endpoint and runs on the Kubernetes control plane; other Controllers answer 404 (`*NotFoundError`) or 403.
+
 ### Fixed
 
 - `make vulncheck` and `make security-code` now install the pinned govulncheck (v1.11.0) and gosec (v2.30.0) on every run, so both are always built with the Go in use. A copy left over from an older Go could not load Go 1.27 packages. `make lint` reinstalls golangci-lint when the binary is not v2.16.0.

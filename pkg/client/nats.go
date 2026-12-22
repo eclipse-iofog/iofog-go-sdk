@@ -67,6 +67,29 @@ func (clt *Client) UpsertNatsHub(req *NatsHubRequest) (NatsHubResponse, error) {
 	return out, err
 }
 
+// RemoveNatsHubPeers removes hub servers that are gone for good, such as those left over from a scale-down,
+// from the JetStream cluster. On success none of the named servers is a JetStream peer any more, so their
+// storage can be deleted.
+// Only available when the Controller runs on the Kubernetes control plane.
+//
+// Every status below is returned as an *HTTPError; read it from Code:
+//   - 400: a name does not match nats-<N>, or the list is empty or has duplicates.
+//   - 403: the control plane is not Kubernetes, or the caller's role lacks the update verb on natsHub.
+//   - 409: a server is still within the hub's replica count or still online. Nothing was removed; retry later.
+//   - 503: the hub is unreachable, has no JetStream leader, or is changing another member. Some peers may
+//     already be gone; retry later with the same list.
+//
+// A Controller without this endpoint returns 404, which is a *NotFoundError.
+func (clt *Client) RemoveNatsHubPeers(req *NatsHubPeersRemoveRequest) (NatsHubPeersRemoveResponse, error) {
+	var out NatsHubPeersRemoveResponse
+	body, err := clt.doRequest("POST", natsBasePath+"/hub/peers/remove", req)
+	if err != nil {
+		return out, err
+	}
+	err = json.Unmarshal(body, &out)
+	return out, err
+}
+
 // ListNatsAccounts returns all NATS accounts.
 func (clt *Client) ListNatsAccounts() (NatsListAccountsResponse, error) {
 	var out NatsListAccountsResponse

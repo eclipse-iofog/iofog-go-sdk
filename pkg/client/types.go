@@ -1364,6 +1364,20 @@ type NatsHubRequest struct {
 	HTTPPort    *int    `json:"httpPort,omitempty"`
 }
 
+// NatsHubPeersRemoveRequest is the request body for POST /nats/hub/peers/remove.
+type NatsHubPeersRemoveRequest struct {
+	// Servers holds hub server names in the form nats-<N>: at least one, no duplicates.
+	Servers []string `json:"servers"`
+}
+
+// NatsHubPeersRemoveResponse is the response for POST /nats/hub/peers/remove.
+type NatsHubPeersRemoveResponse struct {
+	// Removed lists the servers this call removed from the JetStream cluster.
+	Removed []string `json:"removed"`
+	// NotMembers lists the servers that were not JetStream peers, for example after an earlier call.
+	NotMembers []string `json:"notMembers"`
+}
+
 // NatsBootstrapResponse is the response for GET /nats/bootstrap.
 // Used by the K8s operator when the Controller runs on the Kubernetes control plane.
 // Contains operator JWT/publicKey/seed and system account JWT/publicKey and system user creds (base64) for NATS bootstrap.
