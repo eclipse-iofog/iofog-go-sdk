@@ -19,10 +19,29 @@ These methods live on `client.Client` under `/api/v3/nats`. They manage accounts
 | `GetNatsBootstrap() (NatsBootstrapResponse, error)` | `GET /nats/bootstrap` |
 | `GetNatsHub() (NatsHubResponse, error)` | `GET /nats/hub` |
 | `UpsertNatsHub(*NatsHubRequest)` | `PUT /nats/hub` |
+| `RemoveNatsHubPeers(*NatsHubPeersRemoveRequest) (NatsHubPeersRemoveResponse, error)` | `POST /nats/hub/peers/remove` |
 
 `NatsOperatorResponse`: `name`, `publicKey`, `jwt`.
 
 `NatsHubResponse`: `host`, `serverPort`, `clusterPort`, `leafPort`, `mqttPort`, `httpPort`. The request uses pointers so omitted fields stay out of the JSON.
+
+### Remove hub peers
+
+`RemoveNatsHubPeers` removes hub servers that are gone for good from the JetStream cluster, for example after the hub scales down. It works only when the Controller runs on the Kubernetes control plane.
+
+`NatsHubPeersRemoveRequest`: `servers`, the hub server names in the form `nats-<N>`. Send at least one name and no duplicates.
+
+`NatsHubPeersRemoveResponse`: `removed` lists the servers this call removed. `notMembers` lists the servers that were not JetStream peers. After a success, none of the named servers is a peer and their storage can be deleted.
+
+| Status | Error type | Meaning | Retry |
+| --- | --- | --- | --- |
+| 400 | `*HTTPError` | A name is not `nats-<N>`, or the list is empty or has duplicates. | No |
+| 403 | `*HTTPError` | The control plane is not Kubernetes, or the role lacks the `update` verb on `natsHub`. | No |
+| 404 | `*NotFoundError` | The Controller does not have this endpoint. | No |
+| 409 | `*HTTPError` | A server is still within the hub's replica count or still online. Nothing was removed. | Later |
+| 503 | `*HTTPError` | The hub is unreachable, has no JetStream leader, or is changing another member. Some peers may already be gone. | Later, with the same list |
+
+Read the status from `HTTPError.Code` with `errors.As`. A call that ends in a client timeout is also safe to repeat with the same list. See [Errors and retries](errors.md).
 
 ## Accounts and users
 
