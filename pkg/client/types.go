@@ -1366,7 +1366,8 @@ type NatsHubRequest struct {
 
 // NatsHubPeersRemoveRequest is the request body for POST /nats/hub/peers/remove.
 type NatsHubPeersRemoveRequest struct {
-	// Servers holds hub server names in the form nats-<N>: at least one, no duplicates.
+	// Servers holds NATS server names: at least one, no duplicates. A hub pod on Kubernetes is nats-<N>;
+	// the server of an agent has the agent's name.
 	Servers []string `json:"servers"`
 }
 

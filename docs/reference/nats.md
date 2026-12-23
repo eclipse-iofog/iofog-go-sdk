@@ -27,21 +27,35 @@ These methods live on `client.Client` under `/api/v3/nats`. They manage accounts
 
 ### Remove hub peers
 
-`RemoveNatsHubPeers` removes hub servers that are gone for good from the JetStream cluster, for example after the hub scales down. It works only when the Controller runs on the Kubernetes control plane.
+`RemoveNatsHubPeers` removes NATS servers that are gone for good from the JetStream cluster. It works on every control plane. Use it for:
 
-`NatsHubPeersRemoveRequest`: `servers`, the hub server names in the form `nats-<N>`. Send at least one name and no duplicates.
+- Hub pods, after the hub scales down on Kubernetes.
+- Agents whose NATS server is gone but still counted as a member.
 
-`NatsHubPeersRemoveResponse`: `removed` lists the servers this call removed. `notMembers` lists the servers that were not JetStream peers. After a success, none of the named servers is a peer and their storage can be deleted.
+`NatsHubPeersRemoveRequest`: `servers`, the NATS server names. A hub pod is `nats-<N>`. The server of an agent has the agent's name. Send at least one name and no duplicates.
+
+`NatsHubPeersRemoveResponse`: `removed` lists the servers this call removed. `notMembers` lists the servers that were not JetStream peers. A misspelled name also ends up there, not in an error. After a success, none of the named servers is a peer and the storage of removed hub pods can be deleted.
 
 | Status | Error type | Meaning | Retry |
 | --- | --- | --- | --- |
-| 400 | `*HTTPError` | A name is not `nats-<N>`, or the list is empty or has duplicates. | No |
-| 403 | `*HTTPError` | The control plane is not Kubernetes, or the role lacks the `update` verb on `natsHub`. | No |
+| 400 | `*HTTPError` | The list is empty or has duplicates, or a name is empty or longer than 255 characters. | No |
+| 403 | `*HTTPError` | The role lacks the `update` verb on `natsHub`. | No |
 | 404 | `*NotFoundError` | The Controller does not have this endpoint. | No |
-| 409 | `*HTTPError` | A server is still within the hub's replica count or still online, an agent runs a NATS server under the same name, or the hub StatefulSet does not exist. Nothing was removed. | Later, if the server is only still shutting down |
+| 409 | `*HTTPError` | Nothing was removed. See the causes below. | Depends on the cause |
 | 503 | `*HTTPError` | The hub is unreachable, has no JetStream leader, or is changing another member. Some peers may already be gone. | Later, with the same list |
 
 Read the status from `HTTPError.Code` with `errors.As`. See [Errors and retries](errors.md).
+
+Causes of a 409:
+
+| Cause | What to do |
+| --- | --- |
+| A server is still online. | Retry after it has shut down. |
+| A hub pod is still within the hub's replica count. | Scale down the hub first. |
+| An agent runs a NATS server under that name. | Leave the name out. The server is in use. |
+| An agent is named while the last NATS server runs without a cluster. | Retry when a second server has joined. |
+| A hub pod is named and the hub StatefulSet does not exist. | Check the hub deployment. |
+| The hub is neither on Kubernetes nor an agent. | The Controller can't remove peers from this hub. |
 
 Without a majority of the JetStream peers online, the hub has no leader and a retry after 503 does not help. To avoid that, scale down one server at a time and remove its peer before the next.
 

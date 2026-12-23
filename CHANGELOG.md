@@ -4,7 +4,7 @@
 
 ### Added
 
-- **NATS hub peer removal:** `client.RemoveNatsHubPeers` calls `POST /nats/hub/peers/remove` to remove hub servers that are gone for good, such as those left over from a scale-down, from the JetStream cluster. The response lists the servers that were removed and those that were not members. 400, 403, 409 and 503 are returned as `*HTTPError` with the status in `Code`. It needs a Controller that has this endpoint and runs on the Kubernetes control plane; other Controllers answer 404 (`*NotFoundError`) or 403.
+- **NATS hub peer removal:** `client.RemoveNatsHubPeers` calls `POST /nats/hub/peers/remove` to remove NATS servers that are gone for good from the JetStream cluster: hub pods left over from a scale-down on Kubernetes, and agents whose NATS server is gone but still counted as a member. The response lists the servers that were removed and those that were not members. 400, 403, 409 and 503 are returned as `*HTTPError` with the status in `Code`. It works on every control plane. A Controller without this endpoint answers 404 (`*NotFoundError`).
 
 ### Fixed
 
