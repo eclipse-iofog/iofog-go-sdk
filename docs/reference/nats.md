@@ -10,6 +10,8 @@ These methods live on `client.Client` under `/api/v3/nats`. They manage accounts
 
 `GetNatsBootstrap` returns HTTP 403 unless the Controller is running on the Kubernetes control plane. The response includes operator JWT, public key, and seed, plus system account JWT, public key, and system user creds (`sysUserCredsBase64`). Treat the seed and creds as secrets.
 
+`JwtBundle` (`jwtBundle`) in the same response holds the complete set of account claims for the hub, the system account included. It is a map with the keys `<account public key>.jwt` for each account and `<account public key>.delete-claim` for each deleted one. Load it before the first NATS server starts, so that the server knows the accounts of existing streams. The map is nil when the Controller does not send the field. Use `SystemAccountJwt` and `SystemAccountPublicKey` then.
+
 ## Operator and hub
 
 | Method | HTTP |
