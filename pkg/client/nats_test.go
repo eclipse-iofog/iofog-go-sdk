@@ -66,3 +66,47 @@ func TestRemoveNatsHubPeersUnsupportedController(t *testing.T) {
 		t.Fatalf("expected *NotFoundError, got %T: %v", err, err)
 	}
 }
+
+func TestGetNatsBootstrapJwtBundle(t *testing.T) {
+	const base = `"operatorJwt":"op-jwt","operatorPublicKey":"OPUB","operatorSeed":"op-seed",` +
+		`"systemAccountJwt":"sys-jwt","systemAccountPublicKey":"ASYS","sysUserCredsBase64":"Y3JlZHM="`
+	tests := []struct {
+		name string
+		body string
+		want map[string]string
+	}{
+		{
+			name: "bundle",
+			body: `{` + base + `,"jwtBundle":{"ASYS.jwt":"sys-jwt","AAPP.jwt":"app-jwt","AOLD.delete-claim":"claim"}}`,
+			want: map[string]string{"ASYS.jwt": "sys-jwt", "AAPP.jwt": "app-jwt", "AOLD.delete-claim": "claim"},
+		},
+		{name: "older Controller", body: `{` + base + `}`},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			clt := testClient(t, func(w http.ResponseWriter, r *http.Request) {
+				if r.Method != http.MethodGet || r.URL.Path != "/api/v3/nats/bootstrap" {
+					t.Errorf("unexpected request: %s %s", r.Method, r.URL.Path)
+				}
+				w.Header().Set("Content-Type", "application/json")
+				_, _ = w.Write([]byte(tt.body))
+			})
+			got, err := clt.GetNatsBootstrap()
+			if err != nil {
+				t.Fatalf("GetNatsBootstrap: %v", err)
+			}
+			want := NatsBootstrapResponse{
+				OperatorJwt:            "op-jwt",
+				OperatorPublicKey:      "OPUB",
+				OperatorSeed:           "op-seed",
+				SystemAccountJwt:       "sys-jwt",
+				SystemAccountPublicKey: "ASYS",
+				SysUserCredsBase64:     "Y3JlZHM=",
+				JwtBundle:              tt.want,
+			}
+			if !reflect.DeepEqual(got, want) {
+				t.Fatalf("response = %+v, want %+v", got, want)
+			}
+		})
+	}
+}
