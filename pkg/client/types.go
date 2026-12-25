@@ -1364,9 +1364,25 @@ type NatsHubRequest struct {
 	HTTPPort    *int    `json:"httpPort,omitempty"`
 }
 
+// NatsHubPeersRemoveRequest is the request body for POST /nats/hub/peers/remove.
+type NatsHubPeersRemoveRequest struct {
+	// Servers holds NATS server names: at least one, no duplicates. A hub pod on Kubernetes is nats-<N>;
+	// the server of an agent has the agent's name.
+	Servers []string `json:"servers"`
+}
+
+// NatsHubPeersRemoveResponse is the response for POST /nats/hub/peers/remove.
+type NatsHubPeersRemoveResponse struct {
+	// Removed lists the servers this call removed from the JetStream cluster.
+	Removed []string `json:"removed"`
+	// NotMembers lists the servers that were not JetStream peers, for example after an earlier call.
+	NotMembers []string `json:"notMembers"`
+}
+
 // NatsBootstrapResponse is the response for GET /nats/bootstrap.
 // Used by the K8s operator when the Controller runs on the Kubernetes control plane.
-// Contains operator JWT/publicKey/seed and system account JWT/publicKey and system user creds (base64) for NATS bootstrap.
+// Contains operator JWT/publicKey/seed and system account JWT/publicKey and system user creds (base64) for NATS bootstrap,
+// and from newer Controllers the account claims of the whole hub.
 type NatsBootstrapResponse struct {
 	OperatorJwt            string `json:"operatorJwt"`
 	OperatorPublicKey      string `json:"operatorPublicKey"`
@@ -1374,6 +1390,10 @@ type NatsBootstrapResponse struct {
 	SystemAccountJwt       string `json:"systemAccountJwt"`
 	SystemAccountPublicKey string `json:"systemAccountPublicKey"`
 	SysUserCredsBase64     string `json:"sysUserCredsBase64"`
+	// JwtBundle is the complete set of account claims for the hub, the system account included. The keys are
+	// file names: <account public key>.jwt for an account and <account public key>.delete-claim for a deleted
+	// one. It is nil when the Controller does not send it; use SystemAccountJwt then.
+	JwtBundle map[string]string `json:"jwtBundle,omitempty"`
 }
 
 // NatsAccountInfo is a single NATS account (list or get by app).

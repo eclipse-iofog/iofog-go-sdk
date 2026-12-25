@@ -81,11 +81,13 @@ gen-check: gen ## Fail if pkg/apps/deepcopy_generated.go drift
 		|| (echo "ERROR: deepcopy drift — run 'make gen' (or 'make gen-linux' on CI) and commit" && exit 1)
 	@echo "pkg/apps/deepcopy_generated.go is up to date"
 
+.PHONY: $(GOLANGCI_LINT)
 $(GOLANGCI_LINT):
-	@echo "⬇️  Installing golangci-lint $(GOLANGCI_LINT_VERSION) → $(GOBIN)..."
-	@curl -sSfL https://raw.githubusercontent.com/golangci/golangci-lint/master/install.sh \
-		| sh -s -- -b $(GOBIN) $(GOLANGCI_LINT_VERSION)
-	@echo "✓ golangci-lint $(GOLANGCI_LINT_VERSION) installed"
+	@if [ "$$($(GOLANGCI_LINT) version --short 2>/dev/null)" != "$(GOLANGCI_LINT_VERSION:v%=%)" ]; then \
+		echo "Installing golangci-lint $(GOLANGCI_LINT_VERSION) -> $(GOBIN)..."; \
+		curl -sSfL https://raw.githubusercontent.com/golangci/golangci-lint/master/install.sh \
+			| sh -s -- -b $(GOBIN) $(GOLANGCI_LINT_VERSION); \
+	fi
 
 .PHONY: install-lint
 install-lint: $(GOLANGCI_LINT) ## Install golangci-lint (pinned to GOLANGCI_LINT_VERSION)
@@ -108,19 +110,15 @@ fmt: ## Format the source
 .PHONY: security-code
 security-code: ## Static Go security analysis (gosec; not in golangci-lint)
 	@echo "🔍 Running Go static security analysis..."
-	@if ! command -v gosec >/dev/null 2>&1; then \
-		echo "⬇️  Installing gosec $(GOSEC_VERSION)..."; \
-		go install github.com/securego/gosec/v2/cmd/gosec@$(GOSEC_VERSION); \
-	fi
+	@echo "Installing gosec $(GOSEC_VERSION) with $$(go env GOVERSION)..."
+	@go install github.com/securego/gosec/v2/cmd/gosec@$(GOSEC_VERSION)
 	@gosec -exclude-dir=reports -exclude-generated $(GOSEC_SCOPE)
 
 .PHONY: vulncheck
 vulncheck: ## Run dependency vulnerability scan (govulncheck + go mod verify)
 	@echo "🔐 Running govulncheck..."
-	@if ! command -v govulncheck >/dev/null 2>&1; then \
-		echo "⬇️  Installing govulncheck..."; \
-		go install golang.org/x/vuln/cmd/govulncheck@$(GOVULNCHECK_VERSION); \
-	fi
+	@echo "Installing govulncheck $(GOVULNCHECK_VERSION) with $$(go env GOVERSION)..."
+	@go install golang.org/x/vuln/cmd/govulncheck@$(GOVULNCHECK_VERSION)
 	@chmod +x scripts/vulncheck.sh
 	@scripts/vulncheck.sh
 	@echo "🔍 Verifying module integrity..."

@@ -67,6 +67,38 @@ func (clt *Client) UpsertNatsHub(req *NatsHubRequest) (NatsHubResponse, error) {
 	return out, err
 }
 
+// RemoveNatsHubPeers removes NATS servers that are gone for good from the JetStream cluster: hub pods left over
+// from a scale-down on Kubernetes, and agents whose NATS server is gone but still counted as a member. It works
+// on every control plane. On success none of the named servers is a JetStream peer any more, so the storage of
+// removed hub pods can be deleted. A name that the cluster does not know, such as a misspelled one, is not an
+// error; it is listed in NotMembers.
+//
+// Every status below is returned as an *HTTPError; read it from Code:
+//   - 400: the list is empty or has duplicates, or a name is empty or longer than 255 characters.
+//   - 403: the caller's role lacks the update verb on natsHub.
+//   - 409: nothing was removed. A server is still within the hub's replica count or still online, or an agent
+//     runs a NATS server under that name. Also returned when the hub StatefulSet does not exist, when an agent
+//     is named while the last NATS server runs without a cluster, and when the hub is neither on Kubernetes nor
+//     an agent.
+//   - 503: the hub is unreachable, has no JetStream leader, or is changing another member. Some peers may
+//     already be gone; retry later with the same list. Without a majority of the JetStream peers online there
+//     is no leader, and a retry does not help. To avoid that, scale down one server at a time and remove its
+//     peer before the next.
+//
+// The Controller can take longer than the default client timeout of 10 seconds. Set Options.Timeout higher, or
+// repeat the call after a timeout; repeating is safe.
+//
+// A Controller without this endpoint returns 404, which is a *NotFoundError.
+func (clt *Client) RemoveNatsHubPeers(req *NatsHubPeersRemoveRequest) (NatsHubPeersRemoveResponse, error) {
+	var out NatsHubPeersRemoveResponse
+	body, err := clt.doRequest("POST", natsBasePath+"/hub/peers/remove", req)
+	if err != nil {
+		return out, err
+	}
+	err = json.Unmarshal(body, &out)
+	return out, err
+}
+
 // ListNatsAccounts returns all NATS accounts.
 func (clt *Client) ListNatsAccounts() (NatsListAccountsResponse, error) {
 	var out NatsListAccountsResponse

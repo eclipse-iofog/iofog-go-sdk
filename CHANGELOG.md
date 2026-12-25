@@ -1,5 +1,16 @@
 # Changelog
 
+## [Unreleased]
+
+### Added
+
+- **NATS bootstrap account bundle:** `client.NatsBootstrapResponse` has a new optional field, `JwtBundle` (`jwtBundle`), with the claims of all hub accounts and of deleted accounts, keyed by file name. It lets a new hub start with every account the Controller knows. The field is nil when the Controller does not send it.
+- **NATS hub peer removal:** `client.RemoveNatsHubPeers` calls `POST /nats/hub/peers/remove` to remove NATS servers that are gone for good from the JetStream cluster: hub pods left over from a scale-down on Kubernetes, and agents whose NATS server is gone but still counted as a member. The response lists the servers that were removed and those that were not members. 400, 403, 409 and 503 are returned as `*HTTPError` with the status in `Code`. It works on every control plane. A Controller without this endpoint answers 404 (`*NotFoundError`).
+
+### Fixed
+
+- `make vulncheck` and `make security-code` now install the pinned govulncheck (v1.11.0) and gosec (v2.30.0) on every run, so both are always built with the Go in use. A copy left over from an older Go could not load Go 1.27 packages. `make lint` reinstalls golangci-lint when the binary is not v2.16.0.
+
 ## [v3.9.6]
 
 ### Added

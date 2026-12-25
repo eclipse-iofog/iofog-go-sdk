@@ -10,6 +10,8 @@ These methods live on `client.Client` under `/api/v3/nats`. They manage accounts
 
 `GetNatsBootstrap` returns HTTP 403 unless the Controller is running on the Kubernetes control plane. The response includes operator JWT, public key, and seed, plus system account JWT, public key, and system user creds (`sysUserCredsBase64`). Treat the seed and creds as secrets.
 
+`JwtBundle` (`jwtBundle`) in the same response holds the complete set of account claims for the hub, the system account included. It is a map with the keys `<account public key>.jwt` for each account and `<account public key>.delete-claim` for each deleted one. Load it before the first NATS server starts, so that the server knows the accounts of existing streams. The map is nil when the Controller does not send the field. Use `SystemAccountJwt` and `SystemAccountPublicKey` then.
+
 ## Operator and hub
 
 | Method | HTTP |
@@ -19,10 +21,47 @@ These methods live on `client.Client` under `/api/v3/nats`. They manage accounts
 | `GetNatsBootstrap() (NatsBootstrapResponse, error)` | `GET /nats/bootstrap` |
 | `GetNatsHub() (NatsHubResponse, error)` | `GET /nats/hub` |
 | `UpsertNatsHub(*NatsHubRequest)` | `PUT /nats/hub` |
+| `RemoveNatsHubPeers(*NatsHubPeersRemoveRequest) (NatsHubPeersRemoveResponse, error)` | `POST /nats/hub/peers/remove` |
 
 `NatsOperatorResponse`: `name`, `publicKey`, `jwt`.
 
 `NatsHubResponse`: `host`, `serverPort`, `clusterPort`, `leafPort`, `mqttPort`, `httpPort`. The request uses pointers so omitted fields stay out of the JSON.
+
+### Remove hub peers
+
+`RemoveNatsHubPeers` removes NATS servers that are gone for good from the JetStream cluster. It works on every control plane. Use it for:
+
+- Hub pods, after the hub scales down on Kubernetes.
+- Agents whose NATS server is gone but still counted as a member.
+
+`NatsHubPeersRemoveRequest`: `servers`, the NATS server names. A hub pod is `nats-<N>`. The server of an agent has the agent's name. Send at least one name and no duplicates.
+
+`NatsHubPeersRemoveResponse`: `removed` lists the servers this call removed. `notMembers` lists the servers that were not JetStream peers. A misspelled name also ends up there, not in an error. After a success, none of the named servers is a peer and the storage of removed hub pods can be deleted.
+
+| Status | Error type | Meaning | Retry |
+| --- | --- | --- | --- |
+| 400 | `*HTTPError` | The list is empty or has duplicates, or a name is empty or longer than 255 characters. | No |
+| 403 | `*HTTPError` | The role lacks the `update` verb on `natsHub`. | No |
+| 404 | `*NotFoundError` | The Controller does not have this endpoint. | No |
+| 409 | `*HTTPError` | Nothing was removed. See the causes below. | Depends on the cause |
+| 503 | `*HTTPError` | The hub is unreachable, has no JetStream leader, or is changing another member. Some peers may already be gone. | Later, with the same list |
+
+Read the status from `HTTPError.Code` with `errors.As`. See [Errors and retries](errors.md).
+
+Causes of a 409:
+
+| Cause | What to do |
+| --- | --- |
+| A server is still online. | Retry after it has shut down. |
+| A hub pod is still within the hub's replica count. | Scale down the hub first. |
+| An agent runs a NATS server under that name. | Leave the name out. The server is in use. |
+| An agent is named while the last NATS server runs without a cluster. | Retry when a second server has joined. |
+| A hub pod is named and the hub StatefulSet does not exist. | Check the hub deployment. |
+| The hub is neither on Kubernetes nor an agent. | The Controller can't remove peers from this hub. |
+
+Without a majority of the JetStream peers online, the hub has no leader and a retry after 503 does not help. To avoid that, scale down one server at a time and remove its peer before the next.
+
+The Controller can take longer than the default client timeout of 10 seconds. Set `Options.Timeout` higher, or repeat the call with the same list after a timeout. Repeating is safe.
 
 ## Accounts and users
 
