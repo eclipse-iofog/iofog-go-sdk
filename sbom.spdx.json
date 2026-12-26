@@ -3,12 +3,12 @@
   "creationInfo": {
     "created": "1970-01-01T00:00:00Z",
     "creators": [
-      "Tool: license-gen-1.0.0"
+      "Tool: license-gen-1.0.2"
     ]
   },
   "dataLicense": "CC0-1.0",
-  "documentNamespace": "https://github.com/eclipse-iofog/iofog-go-sdk/sbom/65cadad406501abba1b6bfa985a4e0068d7a28c6063b310e015c86f5cabb6f8e",
-  "extractedLicensingInfos": [],
+  "documentNamespace": "https://github.com/eclipse-iofog/iofog-go-sdk/sbom/6c23cd58014dd762109626a3245f9f1c36f4cb5c21b80a4261d69f59770d108c",
+  "hasExtractedLicensingInfos": [],
   "name": "iofog-go-sdk",
   "packages": [
     {

@@ -18,7 +18,7 @@ GOSEC_VERSION       ?= v2.30.0
 GOSEC_SCOPE         := ./pkg/...
 
 # SBOM generator — pinned version; see sbom.json
-LICENSEGEN_VERSION ?= v1.0.0
+LICENSEGEN_VERSION ?= v1.0.2
 LICENSEGEN         := go run github.com/Datasance/license-gen/cmd/license-gen@$(LICENSEGEN_VERSION)
 
 # Build variables
