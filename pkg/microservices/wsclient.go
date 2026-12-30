@@ -11,10 +11,11 @@ import (
 
 type edgeletAPIWsClient struct {
 	options ClientOptions
+	hosts   *hostSelector
 }
 
-func newEdgeletAPIWsClient(options ClientOptions) *edgeletAPIWsClient {
-	return &edgeletAPIWsClient{options: options}
+func newEdgeletAPIWsClient(options ClientOptions, hosts *hostSelector) *edgeletAPIWsClient {
+	return &edgeletAPIWsClient{options: options, hosts: hosts}
 }
 
 func (client *edgeletAPIWsClient) connectToControlWs(signalChannel chan<- byte) {
@@ -47,30 +48,33 @@ func (client *edgeletAPIWsClient) dialControlWS() (*ws.Conn, error) {
 		}
 		dialer.TLSClientConfig = buildTLSConfig(rootCAs)
 	}
-	token, err := readBearerToken(client.options.TokenPath)
+
+	if _, err := readBearerToken(client.options.TokenPath); err != nil {
+		return nil, err
+	}
+
+	var conn *ws.Conn
+	err := client.hosts.try(URLGetControlWSV1, func(host string) (bool, error) {
+		token, err := readBearerToken(client.options.TokenPath)
+		if err != nil {
+			return false, err
+		}
+		header := http.Header{}
+		header.Set("Authorization", "Bearer "+token)
+
+		url := fmt.Sprint(client.options.wsBaseURLForHost(host), URLGetControlWSV1)
+		dialed, _, err := dialer.Dial(url, header)
+		if err != nil {
+			return false, err
+		}
+		conn = dialed
+		return true, nil
+	})
 	if err != nil {
 		return nil, err
 	}
-	header := http.Header{}
-	header.Set("Authorization", "Bearer "+token)
-
-	hosts := client.options.requestHosts()
-	var lastErr error
-	for idx, host := range hosts {
-		url := fmt.Sprint(client.options.wsBaseURLForHost(host), URLGetControlWSV1)
-		conn, _, dialErr := dialer.Dial(url, header)
-		if dialErr != nil {
-			lastErr = dialErr
-			if idx < len(hosts)-1 && isRetriableHostError(dialErr) {
-				logger.Println("WARN: failed to dial control ws host", host, "trying fallback host:", dialErr)
-				continue
-			}
-			return nil, dialErr
-		}
-		setCustomPingHandler(conn)
-		return conn, nil
-	}
-	return nil, lastErr
+	setCustomPingHandler(conn)
+	return conn, nil
 }
 
 func (client *edgeletAPIWsClient) listenControl(conn *ws.Conn, signalChannel chan<- byte) error {

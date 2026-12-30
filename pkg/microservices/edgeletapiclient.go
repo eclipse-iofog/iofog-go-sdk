@@ -16,8 +16,9 @@ type EdgeletAPIClient struct {
 
 func (client *EdgeletAPIClient) initClient(options ClientOptions) {
 	client.options = options
-	client.httpClient = newEdgeletAPIHttpClient(options)
-	client.wsClient = newEdgeletAPIWsClient(options)
+	hosts := newHostSelector(options)
+	client.httpClient = newEdgeletAPIHttpClient(options, hosts)
+	client.wsClient = newEdgeletAPIWsClient(options, hosts)
 }
 
 // NewEdgeletAPIClient creates an EdgeletAPI v1 client with explicit options.
