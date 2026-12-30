@@ -1,0 +1,32 @@
+contract: 1
+component: go-sdk
+title: Go SDK
+index: README.md
+sections:
+  - title: Get started
+    pages:
+      - getting-started.md
+  - title: How-to guides
+    pages:
+      - howto/controller-client.md
+      - howto/deploy-yaml.md
+      - howto/edge-microservice.md
+      - howto/exec-and-logs.md
+      - howto/fleet-resources.md
+  - title: Concepts
+    pages:
+      - explanation/packages.md
+      - explanation/security.md
+      - explanation/messaging.md
+  - title: Package reference
+    pages:
+      - reference/client.md
+      - reference/apps.md
+      - reference/microservices.md
+      - reference/nats.md
+      - reference/kubernetes.md
+      - reference/codes.md
+      - reference/errors.md
+  - title: Contribute
+    pages:
+      - operations.md

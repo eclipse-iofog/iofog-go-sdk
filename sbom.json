@@ -1,0 +1,32 @@
+{
+  "subject": {
+    "name": "iofog-go-sdk",
+    "purl": "pkg:golang/github.com/eclipse-iofog/iofog-go-sdk/v3",
+    "license": "EPL-2.0",
+    "note": "Source tree of the Go module. This document does not describe one build."
+  },
+  "namespace": "https://github.com/eclipse-iofog/iofog-go-sdk/sbom/",
+  "propPrefix": "iofog-go-sdk:",
+  "go": [{
+    "dir": "",
+    "required": [
+      {"name": "linux", "env": ["GOOS=linux", "GOARCH=amd64", "CGO_ENABLED=0"], "pkgs": ["./pkg/..."]},
+      {"name": "darwin", "env": ["GOOS=darwin", "GOARCH=arm64", "CGO_ENABLED=0"], "pkgs": ["./pkg/..."]},
+      {"name": "windows", "env": ["GOOS=windows", "GOARCH=amd64", "CGO_ENABLED=0"], "pkgs": ["./pkg/..."]}
+    ],
+    "tests": [
+      {"name": "test", "env": ["GOOS=linux", "GOARCH=amd64", "CGO_ENABLED=0"], "pkgs": ["./..."], "test": true, "allowErrors": true}
+    ]
+  }],
+  "text": {
+    "intro": [
+      "This file describes the **source tree** of the Go module: which modules its packages compile, at which versions, under which licenses. The SDK ships as source, so there is no binary or image SBOM.",
+      "`sbom.cdx.json` and `sbom.spdx.json` list required and optional components that have a version. They omit excluded modules, which no package here compiles. Those stay in the inventory below."
+    ],
+    "scopes": {
+      "required": "Compiled by a package under `pkg/` on Linux, macOS or Windows",
+      "optional": "Compiled into tests only",
+      "excluded": "Present in `go list -m all` and compiled into nothing here"
+    }
+  }
+}
