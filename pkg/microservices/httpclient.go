@@ -10,11 +10,12 @@ import (
 
 type edgeletAPIHttpClient struct {
 	options       ClientOptions
+	hosts         *hostSelector
 	tokenProvider func(string) (string, error)
 }
 
-func newEdgeletAPIHttpClient(options ClientOptions) *edgeletAPIHttpClient {
-	return &edgeletAPIHttpClient{options: options, tokenProvider: readBearerToken}
+func newEdgeletAPIHttpClient(options ClientOptions, hosts *hostSelector) *edgeletAPIHttpClient {
+	return &edgeletAPIHttpClient{options: options, hosts: hosts, tokenProvider: readBearerToken}
 }
 
 func (client *edgeletAPIHttpClient) getConfig() (map[string]any, error) {
@@ -60,36 +61,41 @@ func (client *edgeletAPIHttpClient) makeRequest(method, path string, body io.Rea
 	if err != nil {
 		return nil, fmt.Errorf("failed to build HTTP client: %w", err)
 	}
-	token, err := client.tokenProvider(client.options.TokenPath)
-	if err != nil {
+
+	if _, err := client.tokenProvider(client.options.TokenPath); err != nil {
 		return nil, fmt.Errorf("failed to load bearer token: %w", err)
 	}
 
-	var lastErr error
-	for idx, host := range client.options.requestHosts() {
-		endpoint := client.options.restBaseURLForHost(host) + path
-		req, reqErr := http.NewRequest(method, endpoint, body)
-		if reqErr != nil {
-			return nil, reqErr
+	var result map[string]any
+	err = client.hosts.try(path, func(host string) (bool, error) {
+		// Read the token for each attempt: Edgelet replaces it from time to time.
+		token, err := client.tokenProvider(client.options.TokenPath)
+		if err != nil {
+			return false, fmt.Errorf("failed to load bearer token: %w", err)
+		}
+		req, err := http.NewRequest(method, client.options.restBaseURLForHost(host)+path, body)
+		if err != nil {
+			return false, err
 		}
 		req.Header.Set("Accept", ApplicationJSON)
 		req.Header.Set("Authorization", "Bearer "+token)
 
-		resp, doErr := httpClient.Do(req)
-		if doErr != nil {
-			lastErr = doErr
-			if idx < len(client.options.requestHosts())-1 && isRetriableHostError(doErr) {
-				logger.Println("WARN: failed to reach host", host, "for", path, "trying fallback host:", doErr)
-				continue
-			}
-			return nil, doErr
+		resp, err := httpClient.Do(req)
+		if err != nil {
+			return false, err
 		}
-		responseBody, readErr := io.ReadAll(resp.Body)
+		responseBody, err := io.ReadAll(resp.Body)
 		_ = resp.Body.Close()
-		if readErr != nil {
-			return nil, readErr
+		if err != nil {
+			return false, err
 		}
-		return parseEdgeletAPIEnvelope(responseBody, resp.StatusCode)
+		result, err = parseEdgeletAPIEnvelope(responseBody, resp.StatusCode)
+		// Another service can listen on the port of a fallback host. Its errors have no code.
+		var apiErr *EdgeletAPIError
+		return err == nil || (errors.As(err, &apiErr) && apiErr.Code != ""), err
+	})
+	if err != nil {
+		return nil, err
 	}
-	return nil, lastErr
+	return result, nil
 }

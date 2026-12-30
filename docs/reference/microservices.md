@@ -43,6 +43,10 @@ Empty host, token path, or CA path are replaced with the defaults. Fallback host
 
 HTTP tries the primary host, then each fallback, when the error is a retriable network failure. The same order applies to the control WebSocket dial.
 
+The client remembers the host on which EdgeletAPI answered last and tries it first from then on, for config requests and for the control WebSocket. An EdgeletAPI error, such as 401, counts as an answer too. If that host can't be reached any more, the client tries the other hosts again.
+
+While another host is left to try, the lookup of a host name may take 2 seconds at most, or less with a shorter request or handshake timeout. This matters for a container on the host network: it asks the DNS of the site for `edgelet.default.svc.bridge.local`, and that DNS may not answer. If a lookup took too long and no host answers, the client tries that name once more with the full timeout. It skips this step when EdgeletAPI answered on `127.0.0.1` before.
+
 TLS uses the mounted CA as `RootCAs` and `MinVersion: tls.VersionTLS12`. Certificate verification is not skipped.
 
 ## Routes

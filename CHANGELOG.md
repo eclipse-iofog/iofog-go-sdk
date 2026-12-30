@@ -9,6 +9,7 @@
 
 ### Fixed
 
+- **EdgeletAPI client on the host network:** a microservice on the host network waits at most 2 seconds, once, when the DNS of the site does not answer. Before, each config request and control WebSocket connection waited about 10 seconds. The client limits the lookup of the Edgelet name while a fallback host is left, and remembers the host that answered last. While Edgelet does not answer on any host, a request can still take longer. A name that is only slow to look up still works.
 - `make vulncheck` and `make security-code` now install the pinned govulncheck (v1.11.0) and gosec (v2.30.0) on every run, so both are always built with the Go in use. A copy left over from an older Go could not load Go 1.27 packages. `make lint` reinstalls golangci-lint when the binary is not v2.16.0.
 
 ## [v3.9.6]
