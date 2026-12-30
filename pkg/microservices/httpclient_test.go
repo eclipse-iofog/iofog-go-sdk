@@ -73,7 +73,7 @@ func TestEdgeletAPIHTTPClientGetConfig(t *testing.T) {
 		WithTokenPath(tokenPath),
 		WithCAPath(caPath),
 	)
-	client := newEdgeletAPIHttpClient(opts)
+	client := newEdgeletAPIHttpClient(opts, newHostSelector(opts))
 	cfg, err := client.getConfig()
 	if err != nil {
 		t.Fatalf("unexpected getConfig error: %v", err)
